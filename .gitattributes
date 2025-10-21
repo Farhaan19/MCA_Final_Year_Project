@@ -1,0 +1,21 @@
+# Auto-detect text files and normalize line endings
+* text=auto
+
+# Handle CSV files as text with Windows-style endings
+*.csv text eol=crlf
+
+# Handle Python scripts and code files with Unix-style endings
+*.py text eol=lf
+
+# Ensure UTF-8 encoding for web files
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+
+# Keep binary files untouched
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.zip binary
