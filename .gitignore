@@ -1,0 +1,51 @@
+# ===================================
+# Python ignores
+# ===================================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# Virtual environments
+venv/
+env/
+
+# Byte-compiled / optimized / DLL files
+*.egg
+*.egg-info/
+dist/
+build/
+
+# ===================================
+# Flask / Django / Web ignores
+# ===================================
+instance/
+*.db
+*.sqlite3
+*.sqlite
+*.pid
+*.env
+.env
+*.bak
+
+# ===================================
+# OS / IDE Files
+# ===================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# ===================================
+# CSV / Datasets (optional)
+# Comment this out if you want to track dataset changes
+# ===================================
+# *.csv
+
+# ===================================
+# Node / Frontend (if used)
+# ===================================
+node_modules/
+package-lock.json
