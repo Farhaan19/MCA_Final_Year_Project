@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Scheduling | Smart Scheduler{% endblock %}
+
+{% block content %}
+    <h2 class="text-center mb-4">Scheduling for {{ username }}</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <form method="POST">
+            <div class="mb-3">
+                <label for="appliance" class="form-label">Appliance</label>
+                <select name="appliance" id="appliance" class="form-control" required>
+                    <option value="" disabled selected>Select an appliance</option>
+                    {% for appliance in appliances %}
+                        <option value="{{ appliance }}">{{ appliance }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="start_time" class="form-label">Start Time</label>
+                <input type="time" name="start_time" id="start_time" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="end_time" class="form-label">End Time</label>
+                <input type="time" name="end_time" id="end_time" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Schedule</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 class="text-center">Peak and Off-Peak Hours</h3>
+        <p><strong>Peak Hours:</strong> {{ peak_hours | join(", ") }}:00</p>
+        <p><strong>Off-Peak Hours:</strong> {{ off_peak_hours | join(", ") }}:00</p>
+    </div>
+
+    <div class="card">
+        <h3 class="text-center">Suggested Time Slots</h3>
+        <ul class="list-group">
+            {% for slot, cost in suggested_slots %}
+                <li class="list-group-item">
+                    {{ slot }}:00 - Predicted Cost: ₹{{ cost | round(2) }}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3 class="text-center">Scheduled Devices</h3>
+        <ul class="list-group">
+            {% for device in scheduled_devices %}
+                <li class="list-group-item">
+                    {{ device.appliance }} - 
+                    {% if device.end_time != "Not scheduled" %}
+                        {{ device.start_time }} to {{ device.end_time }}
+                    {% else %}
+                        {{ device.start_time }} - Not scheduled
+                    {% endif %}
+                    <br><small class="text-muted">Scheduled at: {{ device.scheduled_at }}</small>
+                    <br>
+                    <!-- Edit and Delete Buttons -->
+                    <a href="{{ url_for('edit_schedule', schedule_id=device.id) }}" class="btn btn-warning btn-sm">Edit</a>
+                    <form method="POST" action="{{ url_for('delete_schedule', schedule_id=device.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+    <div class="mt-4 text-center">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <script>
+        window.onload = function() {
+            var startTimeInput = document.getElementById('start_time');
+            var currentTime = new Date();
+            var hours = currentTime.getHours().toString().padStart(2, '0');
+            var minutes = currentTime.getMinutes().toString().padStart(2, '0');
+            var currentTimeStr = hours + ":" + minutes;
+
+            startTimeInput.setAttribute('min', currentTimeStr);  // Restrict start time to current time
+
+            // Update the end time after start time is selected
+            startTimeInput.addEventListener('change', function() {
+                var startTime = this.value;
+                var startHour = parseInt(startTime.split(":")[0]);
+                var endTimeSelect = document.getElementById('end_time');
+                var options = endTimeSelect.getElementsByTagName('option');
+                
+                // Enable only options with values greater than or equal to the start time
+                for (var i = 0; i < options.length; i++) {
+                    var optionValue = parseInt(options[i].value.split(":")[0]);
+                    if (optionValue <= startHour) {
+                        options[i].disabled = true;
+                    } else {
+                        options[i].disabled = false;
+                    }
+                }
+            });
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Schedule | Smart Scheduler{% endblock %}
+
+{% block content %}
+    <h2 class="text-center mb-4">Edit Schedule for {{ device.appliance }}</h2>
+
+    <div class="card">
+        <form method="POST">
+            <div class="mb-3">
+                <label for="appliance" class="form-label">Appliance</label>
+                <select name="appliance" id="appliance" class="form-control" required>
+                    <option value="{{ device.appliance }}" selected>{{ device.appliance }}</option>
+                    {% for appliance in appliances %}
+                        <option value="{{ appliance }}">{{ appliance }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="start_time" class="form-label">Start Time</label>
+                <input type="time" name="start_time" id="start_time" class="form-control" value="{{ device.start_time }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="end_time" class="form-label">End Time</label>
+                <input type="time" name="end_time" id="end_time" class="form-control" value="{{ device.end_time if device.end_time else '' }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Update Schedule</button>
+        </form>
+    </div>
+
+    <div class="mt-4 text-center">
+        <a href="{{ url_for('scheduling') }}" class="btn btn-secondary">Back to Scheduling</a>
+    </div>
+
+    <script>
+        window.onload = function() {
+            var now = new Date();
+            var hours = now.getHours();
+            var minutes = now.getMinutes();
+
+            // Add leading zero to hours or minutes if single digit
+            if (hours < 10) hours = '0' + hours;
+            if (minutes < 10) minutes = '0' + minutes;
+
+            // Format time string (HH:mm)
+            var currentTime = hours + ':' + minutes;
+
+            // Set the "min" attribute for both start and end time inputs
+            document.getElementById('start_time').setAttribute('min', currentTime);
+            document.getElementById('end_time').setAttribute('min', currentTime);
+        };
+    </script>
+{% endblock %}
